@@ -121,6 +121,7 @@ Käsitsi saab käivitada GitHubis: Actions → *Uuenda tunniplaan* → *Run work
 | `clubs-data.mjs` | Laeb huviringide tabelid kooli lehelt -> `clubs.json`. Ainult võrk ja fail, loogika on `clubs.js`-is. |
 | `clubs.json` | Kraabitud huviringid (37 rida). Genereeritud — käsitsi ei muuda. |
 | `clubs-overlay.json` | Ringide nimed, juhendajad, kategooriad ja side tunniplaaniga. **Käsitsi hooldatav** — vt allpool. |
+| `xmas.js` | Jõulukujundus: hooaja ja advendiküünalde arvutus (testitav) ning lumesaju, tuledeketi ja küünalde lisamine lehele. |
 | `tp.myclubs` (localStorage) | Kasutaja lisatud ringid klassi kaupa. Võti on `id#aeg`, sest sama ring võib nädalas kahel ajal käia. |
 
 ## Erandpäevad ja teated
@@ -440,6 +441,17 @@ peale juba `index.html`-i päises, enne esimest värvimist — muidu välgataks 
 taust. CSS-is on tumedad muutujad kaks korda (media-päringu all ja
 `[data-theme="dark"]` all), et käsitsi valik võidaks mõlemas suunas ja
 süsteemieelistus töötaks ka ilma JS-ita.
+
+### Jõulukujundus
+
+1. advendist kolmekuningapäevani (6.1) lisab `xmas.js` päisesse õrna
+lumesaju, päise alla tuledeketi, klassinupule lumemütsi ning ülareale
+advendiküünlad koos loenduriga („1. advent · jõuludeni 23 päeva“). Iga
+advendipühapäeval süttib üks küünal juurde. Pärast 26.12 kaovad küünlad,
+lumi ja kett jäävad 6.1-ni. Midagi ei pea käsitsi sisse ega välja lülitama.
+Kui telefonis on „Vähenda liikumist“, siis lumi ei saja ja tuled ei vilgu.
+Värvid tulevad muutujatest `--snow` ja `--berry`, nii et hele ja tume
+teema töötavad mõlemad.
 
 ### Kus sait elab
 

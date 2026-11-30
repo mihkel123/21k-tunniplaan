@@ -12,6 +12,8 @@
   --accent: #f59e0b;
   --now: #16a34a;
   --cta: #7c3aed;
+  --snow: #9fb3d1;
+  --berry: #dc2626;
   --shadow: 0 1px 2px rgba(16, 32, 60, .06), 0 6px 16px rgba(16, 32, 60, .06);
   --r: 18px;
   --safe-t: env(safe-area-inset-top, 0px);
@@ -35,6 +37,8 @@
     --accent: #fbbf24;
     --now: #34d399;
     --cta: #a78bfa;
+    --snow: #ffffff;
+    --berry: #ef4444;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .35);
     color-scheme: dark;
   }
@@ -51,6 +55,8 @@
   --accent: #fbbf24;
   --now: #34d399;
   --cta: #a78bfa;
+  --snow: #ffffff;
+  --berry: #ef4444;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .35);
   color-scheme: dark;
 }
@@ -900,3 +906,105 @@ button {
 }
 .swim-note.is-other { font-weight: 500; color: var(--ink-soft); }
 a.swim-note { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- Jõulukujundus (xmas.js) ----------
+   Sees 1. advendist 6. jaanuarini: html[data-xmas]. Kõik siin on kaunistus —
+   pointer-events: none ja aria-hidden, et miski ei segaks vajutamist. */
+
+[data-xmas] .class-chip { position: relative; background: #15803d; }
+[data-xmas] .wd[aria-pressed="true"] {
+  background: linear-gradient(160deg, #dc2626, #b91c1c);
+  border-color: #b91c1c;
+  color: #fff;
+}
+[data-xmas] .wd[aria-pressed="true"]::after {
+  content: "✦"; position: absolute; top: 3px; right: 6px; font-size: 9px; color: #fde68a;
+}
+[data-xmas] .day-head .badge { background: color-mix(in srgb, var(--berry) 14%, transparent); color: var(--berry); }
+
+/* Lumemüts klassinupul */
+[data-xmas] .class-chip::before {
+  content: ""; position: absolute; left: 3px; right: 3px; top: -4px; height: 12px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7 Q2 1 10 1 L50 1 Q58 1 58 7 Q56 9 52 8 Q50 12 47 9 Q42 8 38 9 Q35 11 33 8 Q24 7 18 8 Q15 12 12 8 Q6 9 2 7Z' fill='%23fff'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .18));
+}
+
+/* Lumesadu: veerg kukub (translateY 100% = konteineri kõrgus), helves selle
+   sees kõigub külgedele. Ainult transform ja opacity — telefonile kerge. */
+[data-xmas] body { background: transparent; }
+.xm-snow { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.xm-snow-head { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.xm-snow i, .xm-snow-head i {
+  position: absolute; top: 0; height: 100%; width: 0;
+  animation: xm-fall var(--fall) linear infinite; animation-delay: var(--delay);
+}
+.xm-snow b, .xm-snow-head b {
+  position: absolute; top: -10px; left: 0;
+  width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle, var(--snow) 0 35%, color-mix(in srgb, var(--snow) 40%, transparent) 60%, transparent 72%);
+  opacity: var(--o);
+  animation: xm-sway var(--sway) ease-in-out infinite alternate;
+}
+.xm-snow b.is-star, .xm-snow-head b.is-star {
+  width: auto; height: auto; background: none; color: var(--snow);
+  font-size: calc(var(--s) * 2.4); line-height: 1; top: -14px;
+}
+@keyframes xm-fall { from { transform: translateY(0); } to { transform: translateY(calc(100% + 14px)); } }
+@keyframes xm-sway { from { transform: translateX(calc(var(--dx) * -.5)); } to { transform: translateX(calc(var(--dx) * .5)); } }
+
+/* Tuledekett päise alumises servas */
+[data-xmas] .top { border-bottom-color: transparent; }
+.xm-lights {
+  position: absolute; left: 0; right: 0; bottom: -14px; height: 26px; z-index: 1;
+  pointer-events: none; overflow: hidden;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='26'%3E%3Cpath d='M0 3 Q20 19 40 3' fill='none' stroke='%23556070' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x 0 0;
+}
+.xm-lights b {
+  position: absolute; top: 10px; width: 8px; height: 12px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--c); transform: rotate(var(--tilt));
+  box-shadow: 0 0 6px 1px var(--c), 0 0 14px 2px color-mix(in srgb, var(--c) 45%, transparent);
+  animation: xm-twinkle 2.6s ease-in-out infinite; animation-delay: var(--delay);
+}
+.xm-lights b::before {
+  content: ""; position: absolute; left: 1.5px; top: -3px; width: 5px; height: 4px;
+  border-radius: 1px; background: #3c4552;
+}
+@keyframes xm-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; box-shadow: 0 0 2px var(--c); } }
+
+/* Advendiküünlad päise ülareal */
+.xm-advent { margin-left: auto; margin-right: 4px; display: flex; align-items: flex-end; gap: 10px; }
+.xm-advent small { white-space: nowrap; font-size: 12px; line-height: 1.25; color: var(--ink-soft); text-align: right; }
+.xm-advent small b { display: block; color: var(--ink); font-size: 13px; }
+.xm-candles { display: flex; align-items: flex-end; gap: 5px; height: 34px; }
+.xm-candle {
+  position: relative; width: 8px; border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(90deg, #fbf6ee, #e4d6c2);
+  box-shadow: inset 0 0 0 1px rgba(120, 90, 50, .22);
+}
+.xm-candle:nth-child(1) { height: 17px; }
+.xm-candle:nth-child(2) { height: 20px; }
+.xm-candle:nth-child(3) { height: 23px; }
+.xm-candle:nth-child(4) { height: 25px; }
+.xm-candle::after { content: ""; position: absolute; left: 3.5px; top: -3px; width: 1px; height: 3px; background: #555; }
+.xm-candle.is-lit::before {
+  content: ""; position: absolute; left: 1px; top: -12px; width: 6px; height: 9px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 70%, #fff7cc 0 25%, #fbbf24 45%, #f97316 80%);
+  box-shadow: 0 0 8px 2px rgba(251, 191, 36, .55);
+  transform-origin: 50% 100%;
+  animation: xm-flicker 1.8s ease-in-out infinite alternate;
+}
+@keyframes xm-flicker {
+  0% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(.92, 1.06) rotate(2deg); }
+  100% { transform: scale(1.04, .96) rotate(-1deg); }
+}
+/* Kitsal ekraanil (iPhone SE 1) jäävad ainult küünlad */
+@media (max-width: 359px) { .xm-advent small { display: none; } }
+
+/* "Vähenda liikumist": kaunistus jääb, liikumine kaob */
+@media (prefers-reduced-motion: reduce) {
+  .xm-snow, .xm-snow-head { display: none; }
+  .xm-lights b, .xm-candle.is-lit::before { animation: none; }
+}

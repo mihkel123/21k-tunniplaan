@@ -24,6 +24,7 @@ import {
   mergeClubs, deadlineOn, canAdd, clubRowKey, clubsOnDay, clubStartMin, clubEndMin,
 } from './clubs.js';
 import { screen as trackScreen, leaving as trackLeaving } from './stats.js';
+import { applyXmas } from './xmas.js';
 
 const LS_CLASS = 'tp.klass';
 const LS_PICKS = 'tp.picks';
@@ -1812,6 +1813,7 @@ async function init() {
   state.theme = THEMES.includes(saved) ? saved : 'auto';
   applyTheme(state.theme);
   renderThemeSeg();
+  applyXmas(new Date());
   for (const b of document.querySelectorAll('#theme-seg .seg-btn')) {
     b.addEventListener('click', () => setTheme(b.dataset.theme));
   }
@@ -1880,11 +1882,13 @@ async function init() {
     state.now = new Date();
     const fresh = defaultDate(state.now, state.klass);
     if (iso(fresh) !== before) state.selected = fresh;
+    applyXmas(state.now);
     loadWeather();
     render();
   });
   setInterval(() => {
     state.now = new Date();
+    applyXmas(state.now);
     loadWeather();          // ise otsustab, kas midagi küsida on
     if (state.klass && !$('#app').hidden) render();
   }, 60000);
