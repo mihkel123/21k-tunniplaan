@@ -400,7 +400,12 @@ async function load(url) {
 async function main() {
   // BUS_DATE=20260901 laseb kontrollida, mis seis on tulevasel kuupäeval —
   // maakonnaliinide sõiduplaanid vahetuvad õppeaasta alguses.
-  const today = process.env.BUS_DATE || new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  // Kohalik kuupäev (töövoos TZ=Europe/Tallinn), mitte UTC: kell 00–02 on
+  // UTC-s veel eilne, ja sõiduplaani vahetuse ööl pole eilseid sõite voos enam
+  // (1.12.2026 jäi nii deploy 0 maakonnaliiniga seisma).
+  const now = new Date();
+  const local = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+  const today = process.env.BUS_DATE || local;
   if (!/^\d{8}$/.test(today)) throw new Error(`BUS_DATE peab olema YYYYMMDD, sai "${today}"`);
 
   const tlt = harvestTallinn(await load(TLT_GTFS), today);
