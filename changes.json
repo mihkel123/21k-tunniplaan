@@ -72,44 +72,10 @@
     }
   },
   "3A": {
-    "4|0": {
-      "kind": "changed",
-      "wasSubject": "liikumisõpetus",
-      "since": "2026-11-25"
-    },
-    "4|4": {
-      "kind": "changed",
-      "wasSubject": "liikumisõpetus",
-      "since": "2026-11-25"
-    },
     "7|2": {
       "kind": "removed",
       "wasSubject": "vestlus vanemaga",
       "since": "2026-11-28"
-    }
-  },
-  "3B": {
-    "1|0": {
-      "kind": "changed",
-      "wasSubject": "liikumisõpetus",
-      "since": "2026-11-25"
-    },
-    "1|2": {
-      "kind": "changed",
-      "wasSubject": "liikumisõpetus",
-      "since": "2026-11-25"
-    },
-    "1|4": {
-      "kind": "changed",
-      "wasSubject": "liikumisõpetus",
-      "since": "2026-11-25"
-    }
-  },
-  "10B": {
-    "7|1": {
-      "kind": "changed",
-      "wasSubject": "geograafia",
-      "since": "2026-11-25"
     }
   }
 }
