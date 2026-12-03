@@ -49,6 +49,17 @@ const lastOk = done.find((r) => r.conclusion === 'success');
 if (runs.length && (!lastOk || Date.now() - Date.parse(lastOk.createdAt) > 30 * 3600000)) {
   problem('ci-stale', `Ühtegi õnnestunud uuendust pole olnud üle 30 tunni (viimane: ${lastOk?.createdAt ?? 'puudub'}).`);
 }
+// Öine uuendus (cron 20:00 UTC) peab hommikuks läbi olema. GitHubi ajastaja
+// hilines septembris ~5 h, 2.–3.12 aga 12–17 h — siis jäi hommikune plaan
+// eilse õhtu seisu. Kokkulepe: kui see kordub, teeme Cloudflare Workeri
+// käivituse (vt README / mälu). Kontroll kehtib alates kella 6-st.
+{
+  const now = new Date();
+  const since = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 22);
+  if (now.getHours() >= 6 && runs.length && (!lastOk || Date.parse(lastOk.createdAt) < since)) {
+    problem('night-late', `Öine uuendus pole veel jooksnud — viimane õnnestunud ${lastOk?.createdAt ?? 'puudub'}. GitHubi ajastaja hilineb jälle; kokkulepe oli siis teha Cloudflare Workeri käivitus.`);
+  }
+}
 
 // --- 2. Viimase õnnestunud jooksu logi hoiatused ---
 if (lastOk) {
