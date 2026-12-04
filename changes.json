@@ -1,81 +1,41 @@
 {
-  "6C": {
-    "8|1": {
-      "kind": "removed",
-      "wasSubject": "Arenguvestlus",
-      "since": "2026-11-28"
-    }
-  },
   "1B": {
-    "6|3": {
+    "6|4": {
       "kind": "removed",
       "wasSubject": "Arenguvestlus",
-      "since": "2026-11-28"
-    },
-    "6|4": {
-      "kind": "added",
-      "since": "2026-12-01"
+      "since": "2026-12-05"
     },
     "6|0": {
-      "kind": "added",
-      "since": "2026-12-01"
-    },
-    "7|0": {
-      "kind": "added",
-      "since": "2026-12-01"
-    },
-    "7|3": {
       "kind": "removed",
       "wasSubject": "Arenguvestlus",
-      "since": "2026-11-28"
+      "since": "2026-12-05"
+    },
+    "7|0": {
+      "kind": "removed",
+      "wasSubject": "Arenguvestlus",
+      "since": "2026-12-05"
     },
     "6|1": {
-      "kind": "added",
-      "since": "2026-12-01"
+      "kind": "removed",
+      "wasSubject": "Arenguvestlus",
+      "since": "2026-12-05"
     },
     "7|1": {
-      "kind": "added",
-      "since": "2026-12-01"
+      "kind": "removed",
+      "wasSubject": "Arenguvestlus",
+      "since": "2026-12-05"
     }
   },
   "11C": {
     "1|1": {
       "kind": "changed",
-      "wasSubject": "õpilasfirmade programm, õpilasfirmade programm",
-      "since": "2026-12-01"
+      "wasSubject": "Arenguvestlus, õpilasfirmade programm, õpilasfirmade programm",
+      "since": "2026-12-05"
     },
     "6|4": {
-      "kind": "added",
-      "since": "2026-12-01"
-    },
-    "7|3": {
-      "kind": "changed",
-      "wasSubject": "Arenguvestlus, koorimuusika, koorimuusika, Diplomaatia, protokoll ja etikett",
-      "since": "2026-11-28"
-    },
-    "8|3": {
-      "kind": "changed",
-      "wasSubject": "Arenguvestlus, kirjakunst, ansambel",
-      "since": "2026-11-28"
-    },
-    "3|3": {
-      "kind": "changed",
-      "wasSubject": "kultuuriürituste korraldus, kultuuriürituste korraldus",
-      "since": "2026-11-28"
-    }
-  },
-  "12A": {
-    "4|0": {
-      "kind": "changed",
-      "wasSubject": "Informaatika, inglise keel, inglise keel",
-      "since": "2026-11-28"
-    }
-  },
-  "3A": {
-    "7|2": {
       "kind": "removed",
-      "wasSubject": "vestlus vanemaga",
-      "since": "2026-11-28"
+      "wasSubject": "Arenguvestlus",
+      "since": "2026-12-05"
     }
   }
 }
