@@ -6,24 +6,24 @@
       "since": "2026-12-05"
     },
     "6|0": {
-      "kind": "removed",
-      "wasSubject": "Arenguvestlus",
-      "since": "2026-12-05"
+      "kind": "added",
+      "since": "2026-12-08"
     },
     "7|0": {
-      "kind": "removed",
-      "wasSubject": "Arenguvestlus",
-      "since": "2026-12-05"
+      "kind": "added",
+      "since": "2026-12-08"
     },
     "6|1": {
-      "kind": "removed",
-      "wasSubject": "Arenguvestlus",
-      "since": "2026-12-05"
+      "kind": "added",
+      "since": "2026-12-08"
     },
     "7|1": {
-      "kind": "removed",
-      "wasSubject": "Arenguvestlus",
-      "since": "2026-12-05"
+      "kind": "added",
+      "since": "2026-12-08"
+    },
+    "6|3": {
+      "kind": "added",
+      "since": "2026-12-08"
     }
   },
   "11C": {
@@ -36,6 +36,21 @@
       "kind": "removed",
       "wasSubject": "Arenguvestlus",
       "since": "2026-12-05"
+    }
+  },
+  "5A": {
+    "6|4": {
+      "kind": "changed",
+      "wasSubject": "robootika",
+      "since": "2026-12-08"
+    },
+    "7|4": {
+      "kind": "added",
+      "since": "2026-12-08"
+    },
+    "8|4": {
+      "kind": "added",
+      "since": "2026-12-08"
     }
   }
 }
