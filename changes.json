@@ -52,5 +52,12 @@
       "kind": "added",
       "since": "2026-12-08"
     }
+  },
+  "5C": {
+    "4|2": {
+      "kind": "changed",
+      "wasSubject": "muusika",
+      "since": "2026-12-09"
+    }
   }
 }
