@@ -36,6 +36,11 @@
       "kind": "removed",
       "wasSubject": "Arenguvestlus",
       "since": "2026-12-05"
+    },
+    "3|3": {
+      "kind": "changed",
+      "wasSubject": "kultuuriürituste korraldus",
+      "since": "2026-12-10"
     }
   },
   "5A": {
@@ -75,6 +80,12 @@
   },
   "6C": {
     "9|2": {
+      "kind": "added",
+      "since": "2026-12-10"
+    }
+  },
+  "6A": {
+    "9|3": {
       "kind": "added",
       "since": "2026-12-10"
     }
