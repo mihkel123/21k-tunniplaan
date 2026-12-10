@@ -59,5 +59,24 @@
       "wasSubject": "muusika",
       "since": "2026-12-09"
     }
+  },
+  "4C": {
+    "6|2": {
+      "kind": "added",
+      "since": "2026-12-10"
+    }
+  },
+  "5D": {
+    "1|4": {
+      "kind": "changed",
+      "wasSubject": "eesti keel",
+      "since": "2026-12-10"
+    }
+  },
+  "6C": {
+    "9|2": {
+      "kind": "added",
+      "since": "2026-12-10"
+    }
   }
 }
