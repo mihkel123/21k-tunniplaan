@@ -1,93 +1,88 @@
 {
   "1B": {
-    "6|4": {
+    "6|0": {
       "kind": "removed",
       "wasSubject": "Arenguvestlus",
-      "since": "2026-12-05"
-    },
-    "6|0": {
-      "kind": "added",
-      "since": "2026-12-08"
+      "since": "2026-12-12"
     },
     "7|0": {
-      "kind": "added",
-      "since": "2026-12-08"
+      "kind": "removed",
+      "wasSubject": "Arenguvestlus",
+      "since": "2026-12-12"
     },
     "6|1": {
-      "kind": "added",
-      "since": "2026-12-08"
+      "kind": "removed",
+      "wasSubject": "Arenguvestlus",
+      "since": "2026-12-12"
     },
     "7|1": {
-      "kind": "added",
-      "since": "2026-12-08"
+      "kind": "removed",
+      "wasSubject": "Arenguvestlus",
+      "since": "2026-12-12"
     },
     "6|3": {
-      "kind": "added",
-      "since": "2026-12-08"
+      "kind": "removed",
+      "wasSubject": "Arenguvestlus",
+      "since": "2026-12-12"
     }
   },
   "11C": {
-    "1|1": {
-      "kind": "changed",
-      "wasSubject": "Arenguvestlus, õpilasfirmade programm, õpilasfirmade programm",
-      "since": "2026-12-05"
-    },
-    "6|4": {
-      "kind": "removed",
-      "wasSubject": "Arenguvestlus",
-      "since": "2026-12-05"
-    },
     "3|3": {
       "kind": "changed",
-      "wasSubject": "kultuuriürituste korraldus",
-      "since": "2026-12-11"
+      "wasSubject": "kultuuriürituste korraldus, kultuuriürituste korraldus",
+      "since": "2026-12-12"
     }
   },
   "5A": {
     "6|4": {
       "kind": "changed",
-      "wasSubject": "robootika",
-      "since": "2026-12-08"
+      "wasSubject": "klassijuhataja tund, robootika",
+      "since": "2026-12-12"
     },
     "7|4": {
-      "kind": "added",
-      "since": "2026-12-08"
+      "kind": "removed",
+      "wasSubject": "klassijuhataja tund",
+      "since": "2026-12-12"
     },
     "8|4": {
-      "kind": "added",
-      "since": "2026-12-08"
+      "kind": "removed",
+      "wasSubject": "klassijuhataja tund",
+      "since": "2026-12-12"
     }
   },
   "5C": {
     "4|2": {
       "kind": "changed",
-      "wasSubject": "muusika",
-      "since": "2026-12-09"
+      "wasSubject": "matemaatika, muusika",
+      "since": "2026-12-12"
     }
   },
   "4C": {
     "6|2": {
-      "kind": "added",
-      "since": "2026-12-10"
+      "kind": "removed",
+      "wasSubject": "Klassijuhatamine, Klassijuhatamine",
+      "since": "2026-12-12"
     }
   },
   "5D": {
     "1|4": {
       "kind": "changed",
-      "wasSubject": "eesti keel",
-      "since": "2026-12-10"
+      "wasSubject": "eesti keel, eesti keel",
+      "since": "2026-12-12"
     }
   },
   "6C": {
     "9|2": {
-      "kind": "added",
-      "since": "2026-12-10"
+      "kind": "removed",
+      "wasSubject": "Arenguvestlus",
+      "since": "2026-12-12"
     }
   },
   "6A": {
     "9|3": {
-      "kind": "added",
-      "since": "2026-12-10"
+      "kind": "removed",
+      "wasSubject": "Klassijuhatajatund",
+      "since": "2026-12-12"
     }
   }
 }
