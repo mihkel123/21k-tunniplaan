@@ -84,5 +84,15 @@
       "wasSubject": "Klassijuhatajatund",
       "since": "2026-12-12"
     }
+  },
+  "8A": {
+    "8|1": {
+      "kind": "added",
+      "since": "2026-12-14"
+    },
+    "9|1": {
+      "kind": "added",
+      "since": "2026-12-14"
+    }
   }
 }
