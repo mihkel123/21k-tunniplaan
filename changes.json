@@ -83,6 +83,10 @@
       "kind": "removed",
       "wasSubject": "Klassijuhatajatund",
       "since": "2026-12-12"
+    },
+    "0|1": {
+      "kind": "added",
+      "since": "2026-12-15"
     }
   },
   "8A": {
