@@ -29,8 +29,8 @@
   "11C": {
     "3|3": {
       "kind": "changed",
-      "wasSubject": "kultuuriürituste korraldus, kultuuriürituste korraldus",
-      "since": "2026-12-12"
+      "wasSubject": "kultuuriürituste korraldus",
+      "since": "2026-12-17"
     }
   },
   "5A": {
@@ -111,6 +111,13 @@
     "8|2": {
       "kind": "added",
       "since": "2026-12-16"
+    }
+  },
+  "6B": {
+    "1|3": {
+      "kind": "changed",
+      "wasSubject": "kunst",
+      "since": "2026-12-17"
     }
   }
 }
