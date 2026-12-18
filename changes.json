@@ -29,8 +29,8 @@
   "11C": {
     "3|3": {
       "kind": "changed",
-      "wasSubject": "kultuuriürituste korraldus",
-      "since": "2026-12-17"
+      "wasSubject": "kuko, kultuuriürituste korraldus",
+      "since": "2026-12-18"
     }
   },
   "5A": {
@@ -85,39 +85,45 @@
       "since": "2026-12-12"
     },
     "0|1": {
-      "kind": "added",
-      "since": "2026-12-15"
+      "kind": "removed",
+      "wasSubject": "Ümarlaud",
+      "since": "2026-12-18"
     }
   },
   "8A": {
     "8|1": {
-      "kind": "added",
-      "since": "2026-12-14"
+      "kind": "removed",
+      "wasSubject": "klassijuhatajatund",
+      "since": "2026-12-18"
     },
     "9|1": {
-      "kind": "added",
-      "since": "2026-12-14"
+      "kind": "removed",
+      "wasSubject": "klassijuhatajatund",
+      "since": "2026-12-18"
     }
   },
   "4B": {
     "6|2": {
-      "kind": "added",
-      "since": "2026-12-16"
+      "kind": "removed",
+      "wasSubject": "Klassiõhtu",
+      "since": "2026-12-18"
     },
     "7|2": {
-      "kind": "added",
-      "since": "2026-12-16"
+      "kind": "removed",
+      "wasSubject": "Klassiõhtu",
+      "since": "2026-12-18"
     },
     "8|2": {
-      "kind": "added",
-      "since": "2026-12-16"
+      "kind": "removed",
+      "wasSubject": "Klassiõhtu",
+      "since": "2026-12-18"
     }
   },
   "6B": {
     "1|3": {
       "kind": "changed",
-      "wasSubject": "kunst",
-      "since": "2026-12-17"
+      "wasSubject": "loodusõpetus, kunst",
+      "since": "2026-12-18"
     }
   }
 }
