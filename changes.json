@@ -1,31 +1,4 @@
 {
-  "1B": {
-    "6|0": {
-      "kind": "removed",
-      "wasSubject": "Arenguvestlus",
-      "since": "2026-12-12"
-    },
-    "7|0": {
-      "kind": "removed",
-      "wasSubject": "Arenguvestlus",
-      "since": "2026-12-12"
-    },
-    "6|1": {
-      "kind": "removed",
-      "wasSubject": "Arenguvestlus",
-      "since": "2026-12-12"
-    },
-    "7|1": {
-      "kind": "removed",
-      "wasSubject": "Arenguvestlus",
-      "since": "2026-12-12"
-    },
-    "6|3": {
-      "kind": "removed",
-      "wasSubject": "Arenguvestlus",
-      "since": "2026-12-12"
-    }
-  },
   "11C": {
     "3|3": {
       "kind": "changed",
@@ -33,57 +6,7 @@
       "since": "2026-12-18"
     }
   },
-  "5A": {
-    "6|4": {
-      "kind": "changed",
-      "wasSubject": "klassijuhataja tund, robootika",
-      "since": "2026-12-12"
-    },
-    "7|4": {
-      "kind": "removed",
-      "wasSubject": "klassijuhataja tund",
-      "since": "2026-12-12"
-    },
-    "8|4": {
-      "kind": "removed",
-      "wasSubject": "klassijuhataja tund",
-      "since": "2026-12-12"
-    }
-  },
-  "5C": {
-    "4|2": {
-      "kind": "changed",
-      "wasSubject": "matemaatika, muusika",
-      "since": "2026-12-12"
-    }
-  },
-  "4C": {
-    "6|2": {
-      "kind": "removed",
-      "wasSubject": "Klassijuhatamine, Klassijuhatamine",
-      "since": "2026-12-12"
-    }
-  },
-  "5D": {
-    "1|4": {
-      "kind": "changed",
-      "wasSubject": "eesti keel, eesti keel",
-      "since": "2026-12-12"
-    }
-  },
-  "6C": {
-    "9|2": {
-      "kind": "removed",
-      "wasSubject": "Arenguvestlus",
-      "since": "2026-12-12"
-    }
-  },
   "6A": {
-    "9|3": {
-      "kind": "removed",
-      "wasSubject": "Klassijuhatajatund",
-      "since": "2026-12-12"
-    },
     "0|1": {
       "kind": "removed",
       "wasSubject": "Ümarlaud",
