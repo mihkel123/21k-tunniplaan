@@ -30,7 +30,7 @@ const RETRY_WAITS_MS = [5000, 15000, 30000];   // ärganud arvutil tekib võrk m
 // võtmete seisu me ei tea: vana kirje jääb olekusse ega loe lahenenuks.
 const SOURCE_KEYS = {
   runs: ['ci-failed', 'ci-stale', 'night-late'],
-  log: ['teachers-missing', 'swim-source', 'periods', 'scrape-failures', 'mass-change'],
+  log: ['teachers-missing', 'rooms-missing', 'swim-source', 'periods', 'scrape-failures', 'mass-change'],
   data: ['classes', 'live-no-teachers'],
   swim: ['swim-stale'],
 };
@@ -100,7 +100,9 @@ if (lastOk) {
   const lines = log.split('\n').map((l) => l.replace(/^.*?\d{4}-\d\d-\d\dT[\d:.]+Z\s?/, ''));
   for (const l of lines) {
     if (/HOIATUS: kooli tunniplaanis pole õpetajaid/.test(l)) {
-      problem('teachers-missing', 'Kooli tunniplaanis pole õpetajaid ega ruume — äpp kasutab viimaseid teadaolevaid. Kui kool muudab õpetajat või ruumi, me seda ei näe.');
+      problem('teachers-missing', 'Kooli tunniplaanis pole õpetajaid ega ruume — äpp näitab ainult kindlaid viimaste päris andmete järgi. Kui kool muudab õpetajat või ruumi, me seda ei näe.');
+    } else if (/HOIATUS: kooli tunniplaanis pole ruume/.test(l)) {
+      problem('rooms-missing', 'Kooli tunniplaanis on õpetajad, aga pole ruume — äpp näitab ainult kindlaid ruume.');
     } else if (/HOIATUS: (ujula plaan|uus ujula plaan)/.test(l)) {
       problem('swim-source', `Ujula plaan kooli lehel muutus: ${l.replace(/^\s*HOIATUS:\s*/, '')}`);
     } else if (/tundide ajad erinevad/.test(l)) {

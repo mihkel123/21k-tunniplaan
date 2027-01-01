@@ -1,5 +1,5 @@
 // Muudatuste tuvastamise testid: node test-diff.mjs
-import { diffClass, mergeLedger, swimLinks, swimStaleUpdate, parseLegend, sourceLacksTeachers, carryOver, isNewTimetable, subjectsOnly } from './scrape.mjs';
+import { diffClass, mergeLedger, swimLinks, swimStaleUpdate, parseLegend, sourceLacks, knownFrom, carryOver, isNewTimetable, subjectsOnly } from './scrape.mjs';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -146,15 +146,15 @@ t('carryOver: õpetajad ja ruumid eelmisest, muutunud pesas legendist', () => {
     [e('ÕFP')],                  // arenguvestlus kadus
     [e('AJ')],                   // uus aine -> legend
   ]] } };
-  assert.equal(sourceLacksTeachers(classes), true);
+  assert.equal(sourceLacks(classes), true);
   const st = carryOver(classes, previous, { '8D': { AJ: { full: 'ajalugu', teachers: ['Valdmets'] } } });
   const row = classes['8D'].grid[0];
-  assert.deepEqual(row[0].map((x) => [x.teacher, x.room]), [['Raenok', '118'], ['ArutammAve', '118']]);
-  assert.deepEqual([row[1][0].teacher, row[1][0].room], ['Vodja', '301']);
+  assert.deepEqual(row[0].map((x) => [x.teacher, x.room]), [['Raenok', ''], ['ArutammAve', '']]);
+  assert.deepEqual([row[1][0].teacher, row[1][0].room], ['Vodja', '']);
   assert.deepEqual([row[2][0].teacher, row[2][0].teacherFull, row[2][0].room], ['Valdmets', 'Tiia Valdmets', '']);
-  assert.deepEqual(st, { carried: 3, subject: 0, legend: 1, unknown: 0 });
+  assert.deepEqual(st, { carried: 3, subject: 0, legend: 1, unknown: 0, rooms: 0, noRoom: 4 });
   // Kui allikas õpetajad on, ei puututa midagi
-  assert.equal(sourceLacksTeachers(previous.classes), false);
+  assert.equal(sourceLacks(previous.classes), false);
 });
 
 t('carryOver: ümber tõstetud tund saab õpetaja aine järgi, ruumi ei oletata', () => {
@@ -178,7 +178,7 @@ t('carryOver: ümber tõstetud tund saab õpetaja aine järgi, ruumi ei oletata'
   assert.deepEqual(g[0][0].map((x) => x.teacher), ['Mägi', 'Soysal']);
   assert.deepEqual([g[0][1][0].teacher, g[0][1][0].teacherFull, g[0][1][0].room], ['Tamm', 'N. Tamm', '']);
   for (const x of [g[0][2][0], g[0][3][0], g[0][4][0], ...g[1][0]]) assert.equal(x.teacher, '');
-  assert.deepEqual(st, { carried: 0, subject: 3, legend: 0, unknown: 5 });
+  assert.deepEqual(st, { carried: 0, subject: 3, legend: 0, unknown: 5, rooms: 0, noRoom: 8 });
 });
 
 t('isNewTimetable: perioodivahetus jah, paar muudatust ei', () => {
@@ -193,6 +193,40 @@ t('subjectsOnly: oletatud õpetaja täpsustumine ei ole muudatus, aine vahetus o
   a[0][0] = [L('ajalugu', '', '')]; b[0][0] = [L('ajalugu', 'Tamm', '')];
   a[1][0] = [L('keemia')]; b[1][0] = [L('füüsika')];
   assert.deepEqual(Object.keys(diffClass(subjectsOnly(a), subjectsOnly(b), P)), ['1|0']);
+});
+
+t('carryOver: ruum ainult siis, kui see on kindel', () => {
+  const e = (subject, teacher = '', room = '') => ({ subject, teacher, teacherFull: '', room });
+  const grid = () => Array.from({ length: 2 }, () => [[], [], [], [], []]);
+  const A = grid(), B = grid();
+  for (let d = 0; d < 5; d++) A[0][d] = [e('MA', 'Üks', '201')];            // alati 201
+  A[1][0] = [e('KE', 'Kaks', '206')]; A[1][1] = [e('KE', 'Kaks', '206')];   // selles klassis alati 206
+  B[1][4] = [e('KE', 'Kaks', '310')];                                       // aga mujal ka 310
+  A[1][2] = [e('IK', 'Kolm', '1')]; A[1][3] = [e('IK', 'Kolm', '2')];       // kõigub
+  const known = { classes: { '8A': { grid: A }, '8B': { grid: B } } };
+  const N = grid();
+  N[1][4] = [e('MA')];        // ümber tõstetud, õpetajal üks ruum -> 201
+  N[1][0] = [e('KE')];        // sama pesa, klassil alati seal -> 206
+  N[0][0] = [e('KE')];        // ümber tõstetud, õpetajal kaks ruumi -> teadmata
+  N[1][2] = [e('IK')];        // sama pesa, aga ruum kõigub -> teadmata
+  N[0][1] = [e('MA', 'Üks', '999')];   // kooli enda info jääb
+  const classes = { '8A': { grid: N } };
+  carryOver(classes, known, {});
+  const room = (p, d) => [N[p][d][0].teacher, N[p][d][0].room];
+  assert.deepEqual(room(1, 4), ['Üks', '201']);
+  assert.deepEqual(room(1, 0), ['Kaks', '206']);
+  assert.deepEqual(room(0, 0), ['Kaks', '']);
+  assert.deepEqual(room(1, 2), ['Kolm', '']);
+  assert.deepEqual(room(0, 1), ['Üks', '999']);
+});
+
+t('sourceLacks: õpetajad ja ruumid eraldi; knownFrom jätab ainult vajaliku', () => {
+  const classes = { '1A': { lunch: ['x'], grid: [[[L('ajalugu', 'Kask', '')]]] } };
+  assert.equal(sourceLacks(classes, 'teacher'), false);
+  assert.equal(sourceLacks(classes, 'room'), true);
+  assert.equal(sourceLacks({}, 'room'), false);
+  assert.deepEqual(knownFrom(classes, 'x').classes['1A'],
+    { grid: [[[{ subject: 'AJ', teacher: 'Kask', teacherFull: 'Kask', room: '' }]]] });
 });
 
 console.log(`\n${pass} testi läbitud.`);

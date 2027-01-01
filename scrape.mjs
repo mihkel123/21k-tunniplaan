@@ -13,6 +13,7 @@ const BASE = 'https://21k.ee/oppetoo/tunniplaan/';
 const DIR = dirname(fileURLToPath(import.meta.url));
 const OUT = join(DIR, 'data.json');
 const CHANGES = join(DIR, 'changes.json');
+const KNOWN = join(DIR, 'known.json');   // viimased päris õpetajad ja ruumid (vt carryOver)
 const SWIM = join(DIR, 'swim.json');
 const CONCURRENCY = 6;
 
@@ -174,36 +175,66 @@ function parseLegend(html) {
   return out;
 }
 
-/** Kas kooli lehelt on õpetajad ja ruumid kadunud? (alla 5% kirjetest neid sisaldab) */
-function sourceLacksTeachers(classes) {
+/** Kas kooli lehelt on õpetajad (või field='room' puhul ruumid) kadunud? (alla poolel kirjetest olemas) */
+function sourceLacks(classes, field = 'teacher') {
   const all = Object.values(classes).flatMap((c) => c.grid.flat(2));
-  if (!all.length) return false;
-  return all.filter((e) => e.teacher || e.room).length / all.length < 0.05;
+  return all.length > 0 && all.filter((e) => e[field]).length / all.length < 0.5;
+}
+
+/** Viimased päris andmed known.json-i jaoks: ainult see, mida carryOver vajab. */
+function knownFrom(classes, sourceUpdated) {
+  return {
+    sourceUpdated,
+    classes: Object.fromEntries(Object.entries(classes).map(([k, c]) => [k, {
+      grid: c.grid.map((row) => row.map((cell) =>
+        cell.map(({ subject, teacher, teacherFull, room }) => ({ subject, teacher, teacherFull, room })))),
+    }])),
+  };
 }
 
 /**
- * Kui allikas õpetajaid ja ruume ei näita, täida need eelmisest andmestikust:
- *   1. sama pesa sama aine -> õpetaja ja ruum (järjekorras kasutamata kirje);
- *   2. muidu sama klassi sama aine mujal nädalas, kui vastus on üheselt teada:
- *      sama suur rühmakomplekt on alati sama. Perioodivahetusel tõstetakse
- *      tunnid ümber, aga aine õpetaja jääb enamasti samaks. Ruumi ei oletata;
+ * Kui allikas õpetajaid või ruume ei näita, täida puuduvad väljad viimastest
+ * päris andmetest (known) — aga ainult siis, kui vastus on kindel.
+ * Õpetaja:
+ *   1. sama pesa sama aine (järjekorras kasutamata kirje);
+ *   2. muidu sama klassi sama aine mujal nädalas, kui sama suur rühmakomplekt
+ *      on alati sama;
  *   3. muidu lehe legend, kui seal on ainel üks õpetaja.
+ * Ruum (pelk "sama aeg, sama ruum" ei ole kindel — see eksis 5% juhtudest):
+ *   1. sama pesa ruum, kui sel klassil on see aine selle õpetajaga alati seal;
+ *   2. muidu õpetaja ainus ruum kogu koolis.
+ * Mõõdetud 26.10.2026 perioodivahetusel: õpetajad 100%, ruumid ~98% õiged.
+ * known ei tohi olla varasem oletus, muidu muutub oletus "teadmiseks".
  * Muudab classes'i kohapeal, tagastab statistika.
  */
-function carryOver(classes, previous, legends = {}) {
+function carryOver(classes, known, legends = {}) {
   const fullName = {};
-  for (const c of Object.values(previous?.classes ?? {})) {
-    for (const e of c.grid.flat(2)) if (e.teacher && e.teacherFull) fullName[e.teacher] = e.teacherFull;
+  const roomsOf = {};       // õpetaja -> { ruum: kordi }
+  const roomsInClass = {};  // klass|aine|õpetaja -> { ruum: kordi }
+  const count = (map, key, room) => { (map[key] ??= {})[room] = (map[key][room] ?? 0) + 1; };
+  for (const [k, c] of Object.entries(known?.classes ?? {})) {
+    for (const e of c.grid.flat(2)) {
+      if (!e.teacher) continue;
+      if (e.teacherFull) fullName[e.teacher] = e.teacherFull;
+      if (e.room) {
+        count(roomsOf, e.teacher, e.room);
+        count(roomsInClass, `${k}|${e.subject}|${e.teacher}`, e.room);
+      }
+    }
   }
+  const only = (rooms, min) => {
+    const all = Object.entries(rooms ?? {});
+    return all.length === 1 && all[0][1] >= min ? all[0][0] : '';
+  };
   const put = (e, teacher) => Object.assign(e, { teacher, teacherFull: fullName[teacher] ?? '' });
-  const stats = { carried: 0, subject: 0, legend: 0, unknown: 0 };
+  const stats = { carried: 0, subject: 0, legend: 0, unknown: 0, rooms: 0, noRoom: 0 };
 
   for (const [k, c] of Object.entries(classes)) {
-    const prevGrid = previous?.classes?.[k]?.grid ?? [];
+    const knownGrid = known?.classes?.[k]?.grid ?? [];
 
     // aine -> kõik õpetajate komplektid, mis selle aine ühes pesas on olnud
     const sets = {};
-    for (const cell of prevGrid.flat(1)) {
+    for (const cell of knownGrid.flat(1)) {
       const bySubject = {};
       for (const e of cell ?? []) (bySubject[e.subject] ??= []).push(e.teacher);
       for (const [s, ts] of Object.entries(bySubject)) {
@@ -212,14 +243,14 @@ function carryOver(classes, previous, legends = {}) {
     }
 
     c.grid.forEach((row, p) => row.forEach((cell, d) => {
-      const prev = (prevGrid[p]?.[d] ?? []).filter((x) => x.teacher || x.room);
+      const before = (knownGrid[p]?.[d] ?? []).filter((x) => x.teacher);
+      const free = [...before];
       const missing = [];
       for (const e of cell) {
-        if (e.teacher || e.room) continue;
-        const i = prev.findIndex((x) => x.subject === e.subject);
+        if (e.teacher) continue;
+        const i = free.findIndex((x) => x.subject === e.subject);
         if (i < 0) { missing.push(e); continue; }
-        const [src] = prev.splice(i, 1);
-        Object.assign(e, { teacher: src.teacher, teacherFull: src.teacherFull, room: src.room });
+        put(e, free.splice(i, 1)[0].teacher);
         stats.carried++;
       }
       for (const e of missing) {
@@ -232,6 +263,13 @@ function carryOver(classes, previous, legends = {}) {
         if (left.length) { put(e, left[0]); stats.subject++; }
         else if (ts.length === 1 && same.length === 1) { put(e, ts[0]); stats.legend++; }
         else stats.unknown++;
+      }
+      for (const e of cell) {
+        if (e.room) continue;
+        const was = before.find((x) => x.subject === e.subject && x.teacher === e.teacher)?.room;
+        const usual = only(roomsInClass[`${k}|${e.subject}|${e.teacher}`], 2);
+        e.room = (was && was === usual ? was : '') || only(roomsOf[e.teacher], 5);
+        stats[e.room ? 'rooms' : 'noRoom']++;
       }
     }));
   }
@@ -406,10 +444,15 @@ async function main() {
   // Kooli leht näitas 24.11.2026 tunniplaani ilma õpetajate ja ruumideta. Ilma
   // nendeta lähevad rühmavalikud (õpetaja järgi) ja ujula katki ning iga tund
   // paistaks "muudetud". Kanname viimased teadaolevad edasi.
-  const guessed = sourceLacksTeachers(data);
+  const lacksTeachers = sourceLacks(data, 'teacher');
+  const guessed = lacksTeachers || sourceLacks(data, 'room');
+  const known = await readJson(KNOWN, null);
   if (guessed) {
-    const st = carryOver(data, previousData, legends);
-    console.warn(`  HOIATUS: kooli tunniplaanis pole õpetajaid ega ruume — kasutan viimaseid teadaolevaid (${st.carried} samast pesast, ${st.subject} sama aine järgi, ${st.legend} legendist, ${st.unknown} teadmata).`);
+    const st = carryOver(data, known ?? previousData, legends);
+    console.warn(`  HOIATUS: kooli tunniplaanis pole ${lacksTeachers ? 'õpetajaid ega ' : ''}ruume — täidan kindlad viimastest päris andmetest (õpetaja: ${st.carried} samast pesast, ${st.subject} sama aine järgi, ${st.legend} legendist, ${st.unknown} teadmata; ruum: ${st.rooms} kindlat, ${st.noRoom} teadmata).`);
+  } else if (!failures.length) {
+    const next = knownFrom(data, updM ? decode(updM[1]) : null);
+    if (JSON.stringify(next) !== JSON.stringify(known)) await writeFile(KNOWN, JSON.stringify(next), 'utf8');
   }
 
   const sorted = Object.keys(data).sort(
@@ -423,6 +466,7 @@ async function main() {
     scrapedAt: new Date().toISOString(),
     days: days.slice(0, 5),
     periods: periods ?? [],
+    teachersGuessed: guessed,   // õpetajad/ruumid on täidetud known.json-ist
     classOrder: sorted,
     classes: Object.fromEntries(sorted.map((k) => [k, data[k]])),
   };
@@ -434,8 +478,9 @@ async function main() {
     for (const k of sorted) {
       const before = previousData.classes[k]?.grid;
       if (!before) continue; // uus klass — ära märgi kõike muutunuks
-      // Oletatud õpetaja täpsustumine pole kooli muudatus: võrdle siis ainult aineid.
-      const slots = guessed
+      // Oletatud õpetaja täpsustumine (ka päris andmete naasmine) pole kooli
+      // muudatus: võrdle siis ainult aineid.
+      const slots = guessed || previousData.teachersGuessed
         ? diffClass(subjectsOnly(before), subjectsOnly(data[k].grid), payload.periods)
         : diffClass(before, data[k].grid, payload.periods);
       if (Object.keys(slots).length) fresh[k] = slots;
@@ -531,7 +576,7 @@ async function checkSwim(index) {
   }
 }
 
-export { diffClass, mergeLedger, parseClassPage, parseCell, splitTopLevelCells, cellSig, swimLinks, swimStaleUpdate, parseLegend, sourceLacksTeachers, carryOver, isNewTimetable, subjectsOnly };
+export { diffClass, mergeLedger, parseClassPage, parseCell, splitTopLevelCells, cellSig, swimLinks, swimStaleUpdate, parseLegend, sourceLacks, knownFrom, carryOver, isNewTimetable, subjectsOnly };
 
 const runDirectly = process.argv[1] && import.meta.url === `file://${process.argv[1]}`;
 if (runDirectly) {
