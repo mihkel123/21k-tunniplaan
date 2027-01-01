@@ -10,6 +10,13 @@ const d = (s) => iso(defaultDate(H, at(s), '7A'));
 let pass = 0;
 const t = (name, fn) => { fn(); console.log(`  ok  ${name}`); pass++; };
 
+// Kraabitud failide (data.json) kontroll: ainult hoiatus. Testid jooksevad
+// töövoos ENNE kraapimist, nii et punane test lukustaks vigased andmed sisse —
+// 22.12.2026 peatas üks tühi söögiaeg uuendused kümneks päevaks.
+const kraabitud = (name, fn) => {
+  try { t(name, fn); } catch (err) { console.log(`  HOIATUS  ${name}: ${String(err.message).split('\n')[0]}`); }
+};
+
 // --- 16:00 lävi ---
 t('kolmapäev 15:59 -> täna', () => assert.equal(d('2026-09-02T15:59'), '2026-09-02'));
 t('kolmapäev 16:00 -> homme', () => assert.equal(d('2026-09-02T16:00'), '2026-09-03'));
@@ -218,7 +225,7 @@ t('tavalisel päeval erandit ei ole', () => {
   assert.equal(overrideOn(null, at('2026-09-01T12:00:00'), '1A'), null, 'faili puudumine ei lõhu');
 });
 
-t('kõik klassid on igal erandpäeval kaetud', () => {
+kraabitud('kõik klassid on igal erandpäeval kaetud', () => {
   // Kui kool lisab klassi, peab see siin välja tulema, mitte lapse ekraanil.
   const data = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
   for (const [kuupäev, day] of Object.entries(OV.days)) {
@@ -382,7 +389,7 @@ t('tühi või vigane lahter annab null', () => {
   assert.equal(parseLunch('11:00'), null, 'ainult üks kellaaeg');
 });
 
-t('kõik 230 päris kirjet parsivad ja vahetunnid langevad kooli loendisse', () => {
+kraabitud('kõik 230 päris kirjet parsivad ja vahetunnid langevad kooli loendisse', () => {
   const data = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
   // Kooli tundide-ajad lehe ametlikud üheksa söögivahetundi.
   const ametlik = new Set(['09:45-10:15', '10:30-11:00', '10:45-11:15', '11:30-12:00',
@@ -418,7 +425,7 @@ t('eatingHalf ütleb, kummas vahetunni pooles klass sööb', () => {
   assert.equal(eatingHalf(null), null);
 });
 
-t('7A nädal: vahetund on iga päev 30 minutit', () => {
+kraabitud('7A nädal: vahetund on iga päev 30 minutit', () => {
   const data = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
   for (const lahter of data.classes['7A'].lunch) {
     const r = parseLunch(lahter);
@@ -474,7 +481,7 @@ t('collectChoices: tundmatu klass ja puuduv tunniplaan ei lõhu midagi', () => {
   assert.deepEqual(collectChoices(null, 'X'), []);
 });
 
-t('7A: iga valikuline tund on nimekirjast leitav ja võtmed on unikaalsed', () => {
+kraabitud('7A: iga valikuline tund on nimekirjast leitav ja võtmed on unikaalsed', () => {
   const data = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
   const got = collectChoices(data, '7A');
   assert.ok(got.length > 0);

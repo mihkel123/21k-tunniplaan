@@ -182,39 +182,70 @@ function sourceLacksTeachers(classes) {
 }
 
 /**
- * Kui allikas õpetajaid ja ruume ei näita, kanna need edasi eelmisest
- * andmestikust: sama pesa sama aine (järjekorras esimene kasutamata kirje).
- * Muutunud pesas võta õpetaja legendist, kui klassil on sel ainel ainult üks
- * õpetaja; ruumi siis ei tea. Muudab classes'i kohapeal, tagastab statistika.
+ * Kui allikas õpetajaid ja ruume ei näita, täida need eelmisest andmestikust:
+ *   1. sama pesa sama aine -> õpetaja ja ruum (järjekorras kasutamata kirje);
+ *   2. muidu sama klassi sama aine mujal nädalas, kui vastus on üheselt teada:
+ *      sama suur rühmakomplekt on alati sama. Perioodivahetusel tõstetakse
+ *      tunnid ümber, aga aine õpetaja jääb enamasti samaks. Ruumi ei oletata;
+ *   3. muidu lehe legend, kui seal on ainel üks õpetaja.
+ * Muudab classes'i kohapeal, tagastab statistika.
  */
 function carryOver(classes, previous, legends = {}) {
   const fullName = {};
   for (const c of Object.values(previous?.classes ?? {})) {
     for (const e of c.grid.flat(2)) if (e.teacher && e.teacherFull) fullName[e.teacher] = e.teacherFull;
   }
-  const stats = { carried: 0, legend: 0, unknown: 0 };
+  const put = (e, teacher) => Object.assign(e, { teacher, teacherFull: fullName[teacher] ?? '' });
+  const stats = { carried: 0, subject: 0, legend: 0, unknown: 0 };
+
   for (const [k, c] of Object.entries(classes)) {
     const prevGrid = previous?.classes?.[k]?.grid ?? [];
+
+    // aine -> kõik õpetajate komplektid, mis selle aine ühes pesas on olnud
+    const sets = {};
+    for (const cell of prevGrid.flat(1)) {
+      const bySubject = {};
+      for (const e of cell ?? []) (bySubject[e.subject] ??= []).push(e.teacher);
+      for (const [s, ts] of Object.entries(bySubject)) {
+        if (ts.every(Boolean)) (sets[s] ??= new Map()).set([...ts].sort().join('|'), [...ts].sort());
+      }
+    }
+
     c.grid.forEach((row, p) => row.forEach((cell, d) => {
-      const prev = [...(prevGrid[p]?.[d] ?? [])];
+      const prev = (prevGrid[p]?.[d] ?? []).filter((x) => x.teacher || x.room);
+      const missing = [];
       for (const e of cell) {
         if (e.teacher || e.room) continue;
         const i = prev.findIndex((x) => x.subject === e.subject);
-        if (i >= 0) {
-          const [src] = prev.splice(i, 1);
-          Object.assign(e, { teacher: src.teacher, teacherFull: src.teacherFull, room: src.room });
-          stats.carried++;
-          continue;
-        }
+        if (i < 0) { missing.push(e); continue; }
+        const [src] = prev.splice(i, 1);
+        Object.assign(e, { teacher: src.teacher, teacherFull: src.teacherFull, room: src.room });
+        stats.carried++;
+      }
+      for (const e of missing) {
+        const same = cell.filter((x) => x.subject === e.subject);
+        const used = same.map((x) => x.teacher).filter(Boolean);
+        const fits = [...(sets[e.subject]?.values() ?? [])]
+          .filter((ts) => ts.length === same.length && used.every((u) => ts.includes(u)));
+        const left = fits.length === 1 ? fits[0].filter((x) => !used.includes(x)) : [];
         const ts = legends[k]?.[e.subject]?.teachers ?? [];
-        if (ts.length === 1) {
-          Object.assign(e, { teacher: ts[0], teacherFull: fullName[ts[0]] ?? '' });
-          stats.legend++;
-        } else stats.unknown++;
+        if (left.length) { put(e, left[0]); stats.subject++; }
+        else if (ts.length === 1 && same.length === 1) { put(e, ts[0]); stats.legend++; }
+        else stats.unknown++;
       }
     }));
   }
   return stats;
+}
+
+/**
+ * Kas muutus on nii suur, et tegu on uue tunniplaaniga (perioodivahetus), mitte
+ * üksikute muudatustega? Siis pole "Muudetud" märkidest kasu — need oleksid
+ * pea igal kaardil ja päris muudatused kaoksid nende sekka.
+ */
+function isNewTimetable(changed, classes) {
+  const slots = Object.values(classes).flatMap((c) => c.grid.flat(1)).filter((cell) => cell?.length).length;
+  return slots > 0 && changed / slots >= 0.25;
 }
 
 // --- Muudatuste tuvastamine: võrdleb uut kraabitud plaani eelmisega ---
@@ -222,6 +253,10 @@ const DAY_SHORT = ['E', 'T', 'K', 'N', 'R'];
 
 const cellSig = (cell) =>
   cell.map((e) => `${e.subject}|${e.teacher}|${e.room}`).sort().join(';');
+
+/** Ruudustik ilma õpetajate ja ruumideta (kui kool neid ei avalda). */
+const subjectsOnly = (grid) => grid.map((row) => row.map((cell) =>
+  (cell ?? []).map((e) => ({ ...e, teacher: '', room: '' }))));
 
 const namesOf = (cell) => cell.map((e) => e.subjectFull || e.subject).filter(Boolean);
 
@@ -371,9 +406,10 @@ async function main() {
   // Kooli leht näitas 24.11.2026 tunniplaani ilma õpetajate ja ruumideta. Ilma
   // nendeta lähevad rühmavalikud (õpetaja järgi) ja ujula katki ning iga tund
   // paistaks "muudetud". Kanname viimased teadaolevad edasi.
-  if (sourceLacksTeachers(data)) {
+  const guessed = sourceLacksTeachers(data);
+  if (guessed) {
     const st = carryOver(data, previousData, legends);
-    console.warn(`  HOIATUS: kooli tunniplaanis pole õpetajaid ega ruume — kasutan viimaseid teadaolevaid (${st.carried} eelmisest, ${st.legend} legendist, ${st.unknown} teadmata).`);
+    console.warn(`  HOIATUS: kooli tunniplaanis pole õpetajaid ega ruume — kasutan viimaseid teadaolevaid (${st.carried} samast pesast, ${st.subject} sama aine järgi, ${st.legend} legendist, ${st.unknown} teadmata).`);
   }
 
   const sorted = Object.keys(data).sort(
@@ -398,13 +434,17 @@ async function main() {
     for (const k of sorted) {
       const before = previousData.classes[k]?.grid;
       if (!before) continue; // uus klass — ära märgi kõike muutunuks
-      const slots = diffClass(before, data[k].grid, payload.periods);
+      // Oletatud õpetaja täpsustumine pole kooli muudatus: võrdle siis ainult aineid.
+      const slots = guessed
+        ? diffClass(subjectsOnly(before), subjectsOnly(data[k].grid), payload.periods)
+        : diffClass(before, data[k].grid, payload.periods);
       if (Object.keys(slots).length) fresh[k] = slots;
     }
     const holidays = await readJson(join(DIR, 'holidays.json'), null);
-    ledger = mergeLedger(previousLedger, fresh, today, holidays);
     const n = Object.values(fresh).reduce((a, s) => a + Object.keys(s).length, 0);
     console.log(`Muudatusi eelmisest korrast: ${n}`);
+    if (isNewTimetable(n, data)) console.log('Uus tunniplaan — "Muudetud" märke ei panda.');
+    else ledger = mergeLedger(previousLedger, fresh, today, holidays);
   } else {
     console.log('Esmakordne kraapimine — muudatusi ei märgita.');
   }
@@ -491,7 +531,7 @@ async function checkSwim(index) {
   }
 }
 
-export { diffClass, mergeLedger, parseClassPage, parseCell, splitTopLevelCells, cellSig, swimLinks, swimStaleUpdate, parseLegend, sourceLacksTeachers, carryOver };
+export { diffClass, mergeLedger, parseClassPage, parseCell, splitTopLevelCells, cellSig, swimLinks, swimStaleUpdate, parseLegend, sourceLacksTeachers, carryOver, isNewTimetable, subjectsOnly };
 
 const runDirectly = process.argv[1] && import.meta.url === `file://${process.argv[1]}`;
 if (runDirectly) {

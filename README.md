@@ -230,7 +230,11 @@ Osal klassidel on liikumisõpetus vahel ujulas, poisid ja tüdrukud vaheldumisi.
 
 `node health.mjs` vaatab üle viimased uuendused (GitHub Actions) ja live-andmed ning prindib JSON-i. Probleemiks loetakse ainult suur või segane seis: uuendus ebaõnnestus või on üle 30 tunni vana, kooli tunniplaanist kadusid õpetajad, ühe korraga muutus üle 100 tunnipesa, ujula pilt vahetus, live'is on klasse või õpetajaid puudu. Sama probleemist teatatakse uuesti alles nädala pärast (olek: `~/.config/tunniplaan/health-state.json`). Claude desktopi ajastatud ülesanne `tunniplaan-health` käivitab selle igal hommikul ja kirjutab ainult siis, kui midagi on lahti.
 
-**Kui kooli lehelt kaovad õpetajad ja ruumid** (nii juhtus 27.11.2026): `scrape.mjs` kannab viimased teadaolevad edasi eelmisest `data.json`-ist (sama pesa sama aine). Muutunud pesas võetakse õpetaja lehe legendist, kui ta on üheselt teada. Logis on siis igal jooksul `HOIATUS: kooli tunniplaanis pole õpetajaid ega ruume`.
+**Kui kooli lehelt kaovad õpetajad ja ruumid** (nii juhtus 27.11.2026): `scrape.mjs` kannab viimased teadaolevad edasi eelmisest `data.json`-ist (sama pesa sama aine). Ümber tõstetud tunnis võetakse õpetaja sama klassi sama aine järgi, kui rühmakomplekt on üheselt teada, muidu lehe legendist; ruumi siis ei oletata. Logis on siis igal jooksul `HOIATUS: kooli tunniplaanis pole õpetajaid ega ruume`.
+
+**Perioodivahetus.** Kui korraga muutub vähemalt veerand tunnipesadest, loeb `scrape.mjs` seda uueks tunniplaaniks ja „Muudetud" märke ei pane.
+
+**Testid ja kraabitud failid.** Testid jooksevad enne kraapimist, seega tohib `data.json`-i ja `clubs.json`-i sisu kontroll anda ainult hoiatuse (`kraabitud(...)`), mitte viga — muidu lukustab üks vigane lahter end sisse (22.12.2026–1.01.2027 seisid uuendused tühja söögiaja pärast). Huviringide loogikatestid kasutavad külmutatud koopiat `test-data/clubs.json`.
 
 ## Tagasiside
 

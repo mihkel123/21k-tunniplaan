@@ -6,6 +6,11 @@ import assert from 'node:assert/strict';
 
 let pass = 0;
 const t = (name, fn) => { fn(); console.log(`  ok  ${name}`); pass++; };
+// Kraabitud failide kontroll on ainult hoiatus (vt test-schedule.mjs).
+// Loogikatestid kasutavad külmutatud koopiat test-data/clubs.json.
+const kraabitud = (name, fn) => {
+  try { t(name, fn); } catch (err) { console.log(`  HOIATUS  ${name}: ${String(err.message).split('\n')[0]}`); }
+};
 
 const read = (f) => JSON.parse(readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'));
 
@@ -126,7 +131,7 @@ t('parseClubs ei kuku läbi tühja ega katkise sisendi peal', () => {
 
 /* ---------- Päris andmed ---------- */
 
-t('clubs.json: ringid on olemas ja igal real on id', () => {
+kraabitud('clubs.json: ringid on olemas ja igal real on id', () => {
   const { clubs } = read('clubs.json');
   assert.ok(clubs.length >= 30, `ringe ainult ${clubs.length}`);
   for (const c of clubs) assert.ok(c.ring && c.id, `puudulik kirje: ${JSON.stringify(c)}`);
@@ -176,7 +181,7 @@ t('overlay kategooriad on defineeritud', () => {
   }
 });
 
-t('overlay subject-koodid vastavad päris tunniplaanile', () => {
+kraabitud('overlay subject-koodid vastavad päris tunniplaanile', () => {
   const o = read('clubs-overlay.json');
   const data = read('data.json');
   const koodid = new Set();
@@ -193,7 +198,7 @@ t('overlay subject-koodid vastavad päris tunniplaanile', () => {
 /* ---------- Liitmine vaate jaoks ---------- */
 
 t('mergeClubs: filtreerib klassi järgi ja rühmitab kategooriatesse', () => {
-  const data = read('clubs.json');
+  const data = read('test-data/clubs.json');
   const o = read('clubs-overlay.json');
 
   const koik = mergeClubs(data, o, null).flatMap((g) => g.ringid);
@@ -221,7 +226,7 @@ t('mergeClubs: overlayta ring jääb alles, mitte ei kao', () => {
 
 t('mergeClubs ei kuku läbi ilma andmete või overlayta', () => {
   assert.deepEqual(mergeClubs(null, null, '7A'), []);
-  const data = read('clubs.json');
+  const data = read('test-data/clubs.json');
   assert.ok(mergeClubs(data, null, '7A').length > 0);   // ilma overlayta ikka nimekiri
 });
 
@@ -235,7 +240,7 @@ t('deadlineOn näitab riba kuni tähtajani ja siis kaob', () => {
 
 /* ---------- Minu ringid tunniplaanis ---------- */
 
-const all = () => mergeClubs(read('clubs.json'), read('clubs-overlay.json'), null).flatMap((g) => g.ringid);
+const all = () => mergeClubs(read('test-data/clubs.json'), read('clubs-overlay.json'), null).flatMap((g) => g.ringid);
 const leia = (nimi) => all().find((c) => c.nimi === nimi);
 
 t('canAdd: hägusa ajaga ringi tunniplaani panna ei saa', () => {
